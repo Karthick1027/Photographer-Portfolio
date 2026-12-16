@@ -1,5 +1,5 @@
 ﻿import { navigation, portfolio, studio } from './config';
-import { arrow, asset, escapeHtml as h, linkOut, photo, whatsappUrl } from './ui';
+import { arrow, asset, escapeHtml as h, formatPrice, linkOut, photo, whatsappUrl } from './ui';
 import { mountGallery } from './gallery';
 import { mountEnquiry, enquiryMarkup } from './enquiry';
 import '@fontsource-variable/dm-sans/wght.css';
@@ -7,16 +7,15 @@ import '@fontsource-variable/playfair-display/wght.css';
 import '@fontsource-variable/playfair-display/wght-italic.css';
 import './style.css';
 
-const family = { file: 'family', alt: 'A family walking through a field of tall golden grasses' };
-const photographs = new Map([...portfolio, family].map((image) => [image.file, image]));
-const brand = `<img src="${asset(studio.logo)}" width="38" height="38" alt=""><span>${h(studio.brand)}<small>PHOTOGRAPHY STUDIO</small></span>`;
+const photographs = new Map([...portfolio, ...studio.extraPhotos].map((image) => [image.file, image]));
+const brand = `<img src="${asset(studio.logo)}" width="38" height="38" alt=""><span>${h(studio.brand)}<small><b lang="${h(studio.nativeBrand.language)}">${h(studio.nativeBrand.text)}</b> · PHOTOGRAPHY</small></span>`;
 const navLinks = navigation.map(([label, href]) => `<a href="${href}">${label}</a>`).join('');
 const socials = [{ label: 'Instagram', url: studio.instagram }, ...studio.socials]
   .map(({ label, url }) => `<a href="${h(url)}" ${linkOut}>${h(label)} ${arrow}</a>`).join('');
 const whatsApp = whatsappUrl(`Hi ${studio.photographer}, I’d like to enquire about a photography session.`);
 const contactDetails = studio.demo
-  ? `<span>${h(studio.email)}</span><span>${h(studio.phone)}</span>`
-  : `<a href="mailto:${h(studio.email)}">${h(studio.email)}</a><a href="tel:${studio.phone.replace(/[^+\d]/g, '')}">${h(studio.phone)}</a>`;
+  ? `<span>${h(studio.email)}</span>${studio.phone ? '<span>' + h(studio.phone) + '</span>' : ''}`
+  : `<a href="mailto:${h(studio.email)}">${h(studio.email)}</a>${studio.phone ? `<a href="tel:${studio.phone.replace(/[^+\d]/g, '')}">${h(studio.phone)}</a>` : ''}`;
 
 const showPhoto = (file: string, sizes: string) => photo(photographs.get(file)!, sizes);
 
@@ -40,7 +39,7 @@ document.querySelector('#app')!.innerHTML = `
       <div class="hero-scrim"></div>
       <div class="wrap hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span> INDEPENDENT PHOTOGRAPHY STUDIO</p>
+          <p class="eyebrow"><span></span> ${h(studio.location)} · PHOTOGRAPHY</p>
           <h1 id="hero-title">${h(studio.tagline[0])}<br><em>${h(studio.tagline[1])}</em></h1>
           <p class="hero-intro">${h(studio.introduction)}</p>
           <div class="hero-actions">
@@ -58,7 +57,7 @@ document.querySelector('#app')!.innerHTML = `
     <section class="wrap section work" id="portfolio" aria-labelledby="portfolio-title">
       <div class="section-heading">
         <div><p class="eyebrow"><span></span> THE PORTFOLIO</p><h2 id="portfolio-title">Selected <em>Work</em></h2></div>
-        <p>Weddings, portraits, and stories from near and far.</p>
+        <p>Weddings, portraits, and stories from across Tamil Nadu.</p>
       </div>
       <div id="gallery"></div>
     </section>
@@ -77,15 +76,35 @@ document.querySelector('#app')!.innerHTML = `
     </section>
 
     <section class="wrap section" id="services" aria-labelledby="services-title">
-      <div class="section-heading" data-reveal><div><p class="eyebrow"><span></span> SERVICES</p><h2 id="services-title">Work <em>with me</em></h2></div><p>From a quiet portrait sitting to a room full of your favorite people.</p></div>
+      <div class="section-heading" data-reveal><div><p class="eyebrow"><span></span> SERVICES</p><h2 id="services-title">Work <em>with me</em></h2></div><p>${studio.demo ? 'Illustrative starting prices in INR.' : 'Starting prices in INR.'} <a class="price-jump" href="#pricing">View wedding packages</a></p></div>
       <div class="services-grid">
-        ${studio.services.map(({ title, image, description }) => `
+        ${studio.services.map(({ title, image, description, startingPrice }) => `
           <article class="service" data-reveal>
             <div class="img-frame">${showPhoto(image, '(max-width: 540px) 94vw, (max-width: 900px) 45vw, 31vw')}</div>
-            <h3>${h(title)}</h3><p>${h(description)}</p>
+            <h3>${h(title)}</h3><p class="service-price">From ${formatPrice(startingPrice)}</p><p>${h(description)}</p>
             <a class="text-link" href="#contact" data-service="${h(title)}" aria-label="Enquire about ${h(title)}">Enquire ${arrow}</a>
           </article>
         `).join('')}
+      </div>
+    </section>
+
+    <section class="section pricing" id="pricing" aria-labelledby="pricing-title">
+      <div class="wrap">
+        <div class="section-heading" data-reveal>
+          <div><p class="eyebrow"><span></span> PRICING IN INR</p><h2 id="pricing-title">Wedding <em>Packages</em></h2></div>
+          <p>${h(studio.pricing.note)}</p>
+        </div>
+        <div class="package-grid">
+          ${studio.pricing.weddingPackages.map(({ title, price, coverage, inclusions }) => `
+            <article class="package" data-reveal>
+              <h3>${h(title)}</h3>
+              <p class="package-price"><span>From</span> ${formatPrice(price)}</p>
+              <p class="package-coverage">${h(coverage)}</p>
+              <ul>${inclusions.map((item) => `<li>${h(item)}</li>`).join('')}</ul>
+              <a class="text-link" href="#contact" data-service="${h(studio.pricing.weddingService)}" data-package="${h(title)}" aria-label="Enquire about the ${h(title)} package">Enquire about this package ${arrow}</a>
+            </article>
+          `).join('')}
+        </div>
       </div>
     </section>
 

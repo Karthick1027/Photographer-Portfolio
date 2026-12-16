@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import { studio } from './src/config';
 
 const metadata: Record<string, string> = {
-  TITLE: studio.brand + ' | Editorial Photography Studio',
+  TITLE: studio.title,
   DESCRIPTION: studio.description,
   IMAGE: new URL('photos/' + studio.hero.file + '-' + Math.max(...studio.hero.widths) + '.webp', studio.siteUrl).href,
   IMAGE_ALT: studio.hero.alt,
